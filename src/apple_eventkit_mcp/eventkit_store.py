@@ -388,6 +388,7 @@ class EventKitStore:
         notes: Optional[str] = None,
         due_date: Optional[datetime] = None,
         priority: Optional[str] = None,
+        url: Optional[str] = None,
         tags: Optional[list[str]] = None
     ) -> dict:
         """Create a new reminder."""
@@ -416,6 +417,10 @@ class EventKitStore:
                 priority_map = {"high": 1, "medium": 5, "low": 9, "none": 0}
                 reminder.setPriority_(priority_map.get(priority.lower(), 0))
 
+            # Set URL
+            if url:
+                reminder.setURL_(NSURL.URLWithString_(url))
+
             # Handle notes with tags, prepending attribution
             notes_with_attribution = f"{CREATED_BY_NOTE}\n\n{notes}" if notes else CREATED_BY_NOTE
             final_notes = merge_notes_with_tags(notes_with_attribution, tags)
@@ -439,6 +444,7 @@ class EventKitStore:
         due_date: Optional[datetime] = None,
         priority: Optional[str] = None,
         completed: Optional[bool] = None,
+        url: Optional[str] = None,
         tags: Optional[list[str]] = None
     ) -> dict:
         """Edit an existing reminder."""
@@ -461,6 +467,12 @@ class EventKitStore:
 
             if completed is not None:
                 reminder.setCompleted_(completed)
+
+            if url is not None:
+                if url:
+                    reminder.setURL_(NSURL.URLWithString_(url))
+                else:
+                    reminder.setURL_(None)
 
             # Handle notes with tags
             if notes is not None or tags is not None:
@@ -649,6 +661,7 @@ class EventKitStore:
             "list": reminder.calendar().title() if reminder.calendar() else None,
             "due_date": self._components_to_iso(reminder.dueDateComponents()),
             "priority": priority,
+            "url": str(reminder.URL()) if reminder.URL() else None,
             "completed": reminder.isCompleted(),
             "completion_date": self._nsdate_to_iso(reminder.completionDate()),
         }

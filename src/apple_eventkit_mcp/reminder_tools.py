@@ -171,6 +171,7 @@ def register_reminder_tools(mcp: FastMCP, store: EventKitStore) -> None:
         notes: Optional[str] = None,
         due_date: Optional[str] = None,
         priority: Optional[str] = None,
+        url: Optional[str] = None,
         tags: Optional[list[str]] = None
     ) -> dict:
         """Create a new reminder.
@@ -181,6 +182,7 @@ def register_reminder_tools(mcp: FastMCP, store: EventKitStore) -> None:
             notes: Additional notes (optional)
             due_date: Due date in ISO 8601 format (optional)
             priority: 'none', 'low', 'medium', or 'high' (optional)
+            url: Associated URL (optional)
             tags: Tags to apply (optional)
         """
         try:
@@ -201,6 +203,7 @@ def register_reminder_tools(mcp: FastMCP, store: EventKitStore) -> None:
                 notes=notes,
                 due_date=due,
                 priority=priority,
+                url=url,
                 tags=tags
             )
 
@@ -236,6 +239,7 @@ def register_reminder_tools(mcp: FastMCP, store: EventKitStore) -> None:
         due_date: Optional[str] = None,
         priority: Optional[str] = None,
         completed: Optional[bool] = None,
+        url: Optional[str] = None,
         tags: Optional[list[str]] = None
     ) -> dict:
         """Edit an existing reminder.
@@ -247,6 +251,7 @@ def register_reminder_tools(mcp: FastMCP, store: EventKitStore) -> None:
             due_date: New due date in ISO 8601 format (optional)
             priority: New priority - 'none', 'low', 'medium', or 'high' (optional)
             completed: Mark as completed/incomplete (optional)
+            url: Associated URL - set to empty string to clear (optional)
             tags: New tags - replaces existing tags (optional)
         """
         try:
@@ -268,6 +273,7 @@ def register_reminder_tools(mcp: FastMCP, store: EventKitStore) -> None:
                 due_date=due,
                 priority=priority,
                 completed=completed,
+                url=url,
                 tags=tags
             )
 
