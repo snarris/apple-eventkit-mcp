@@ -75,6 +75,7 @@ def register_calendar_tools(mcp: FastMCP, store: EventKitStore) -> None:
         start_date: str,
         end_date: str,
         calendar_name: Optional[str] = None,
+        exclude_calendars: Optional[list[str]] = None,
         limit: int = 50
     ) -> dict:
         """List calendar events within a date range.
@@ -83,6 +84,8 @@ def register_calendar_tools(mcp: FastMCP, store: EventKitStore) -> None:
             start_date: Start date in ISO 8601 format (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS)
             end_date: End date in ISO 8601 format
             calendar_name: Filter to specific calendar (optional)
+            exclude_calendars: Calendar titles to skip (optional, case-insensitive
+                exact match). Ignored when ``calendar_name`` is set.
             limit: Maximum events to return (default: 50)
         """
         try:
@@ -93,6 +96,7 @@ def register_calendar_tools(mcp: FastMCP, store: EventKitStore) -> None:
                 start=start,
                 end=end,
                 calendar_name=calendar_name,
+                exclude_calendars=exclude_calendars,
                 limit=limit
             )
 
@@ -160,6 +164,7 @@ def register_calendar_tools(mcp: FastMCP, store: EventKitStore) -> None:
         start_date: Optional[str] = None,
         end_date: Optional[str] = None,
         tags: Optional[list[str]] = None,
+        exclude_calendars: Optional[list[str]] = None,
         limit: int = 50
     ) -> dict:
         """Search events by text in title, location, or notes.
@@ -169,6 +174,8 @@ def register_calendar_tools(mcp: FastMCP, store: EventKitStore) -> None:
             start_date: Search range start (optional, defaults to 30 days ago)
             end_date: Search range end (optional, defaults to 90 days from now)
             tags: Filter by tags (optional)
+            exclude_calendars: Calendar titles to skip (optional, case-insensitive
+                exact match).
             limit: Maximum events to return (default: 50)
         """
         try:
@@ -184,6 +191,7 @@ def register_calendar_tools(mcp: FastMCP, store: EventKitStore) -> None:
                 start=start,
                 end=end,
                 tags=tags,
+                exclude_calendars=exclude_calendars,
                 limit=limit
             )
 

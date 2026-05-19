@@ -65,9 +65,15 @@ class EventKitStore:
         start: datetime,
         end: datetime,
         calendar_name: Optional[str] = None,
+        exclude_calendars: Optional[list[str]] = None,
         limit: int = 50
     ) -> list[dict]:
-        """Fetch events in date range."""
+        """Fetch events in date range.
+
+        If ``exclude_calendars`` is provided, calendars whose title matches
+        any entry (case-insensitive exact match) are dropped before fetching.
+        Ignored when ``calendar_name`` is set (single-include wins).
+        """
         require_calendar_permission()
         with self._lock:
             start_ns = self._datetime_to_nsdate(start)
@@ -81,6 +87,9 @@ class EventKitStore:
                     self._store.calendarsForEntityType_(EventKit.EKEntityTypeEvent)
                     or []
                 )
+                if exclude_calendars:
+                    excluded_lower = {n.lower() for n in exclude_calendars}
+                    calendars = [c for c in calendars if c.title().lower() not in excluded_lower]
 
             if not calendars:
                 return []
@@ -246,9 +255,15 @@ class EventKitStore:
         start: Optional[datetime] = None,
         end: Optional[datetime] = None,
         tags: Optional[list[str]] = None,
+        exclude_calendars: Optional[list[str]] = None,
         limit: int = 50
     ) -> list[dict]:
-        """Search events by text in title, location, or notes."""
+        """Search events by text in title, location, or notes.
+
+        ``exclude_calendars`` follows the same semantics as in
+        :meth:`get_events`: calendars whose title matches any entry
+        (case-insensitive exact match) are dropped before fetching.
+        """
         require_calendar_permission()
 
         # Default to searching past 30 days to future 90 days
@@ -257,7 +272,9 @@ class EventKitStore:
         if end is None:
             end = datetime.now() + timedelta(days=90)
 
-        events = self.get_events(start, end, limit=1000)  # Get more for filtering
+        events = self.get_events(
+            start, end, exclude_calendars=exclude_calendars, limit=1000
+        )  # Get more for filtering
 
         query_lower = query.lower()
         results = []
